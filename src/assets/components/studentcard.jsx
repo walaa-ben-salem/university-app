@@ -24,6 +24,7 @@ function StudentCard(props) {
       <p>Année: {props.annee}</p>
       <p>Groupe: {props.groupe}</p>
       <p>Ville: {props.ville}</p>
+      
 
       <button>Contacter</button>
 
@@ -34,7 +35,7 @@ function StudentCard(props) {
       </button>
       <button onClick={()=>props.onsupprime(props.id)}>Supprimer
       </button>
-      <button onClick={()=>props.onmodifier(props.id)}>modifierEtudiant
+      <button onClick={props.onModifier}>modifierEtudiant
       </button>
 
     </div>

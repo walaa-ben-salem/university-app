@@ -10,6 +10,8 @@ import { useState } from "react";
 
 function App() {
 
+  const[etudiantAModifier,setEtudiantAModifier]=useState(null);
+  const [recherche, setRecherche] = useState("");
   const [etudiants, setEtudiants] = useState([
     {
       id: 1,
@@ -36,11 +38,7 @@ function App() {
       img: tsts,
     },
   ]);
-  const [recherche, setRecherche] = useState("");
-   const etudiantsFiltres = etudiants.filter(
-    (etudiant) =>
-      etudiant.filiere.toLowerCase().includes(recherche.toLowerCase())
-  );
+
   function ajouterEtudiant() {
     const nouvelEtudiant = {
       nom: "ben salem",
@@ -56,29 +54,38 @@ function App() {
 
     setEtudiants([...etudiants, nouvelEtudiant]);
   }
+    function ajouterEtudiant(nouvelEtudiant){
+    const etudiantAvecId ={
+      ...nouvelEtudiant,
+      id:Date.now()
+    };
+    setEtudiants((anciensEtudiants)=>[...anciensEtudiants,etudiantAvecId]);
+  }
   function SupprimerEtudiant(id){
     setEtudiants(etudiants.filter((etudiant)=>
       etudiant.id!==id))
   }
-  function modifierEtudiant(id){
-    const nouveauPrenom=prompt("saisir le nouveau prenom:");
-    if(
-      nouveauPrenom !==null &&
-      nouveauPrenom.trim() !=="")
-      {
-      setEtudiants((anciensEtudiants)=>
-        anciensEtudiants.map(
-          (etudiant)=>
-            etudiant.id===id
-          ?{
-            ...etudiant,
-            prenom:nouveauPrenom.trim(),
-          }
-          :etudiant,
-        ),
-      );
-    }
-  };
+
+  
+  function modifierEtudiant(etudiant){
+    setEtudiantAModifier(etudiant);
+  }
+  function enregistrerModification(etudiantModifie) {
+  setEtudiants((anciensEtudiants) =>
+    anciensEtudiants.map((etudiant) =>
+      etudiant.id === etudiantAModifier.id
+        ? { ...etudiantModifie, id: etudiant.id }
+        : etudiant,
+    ),
+  );
+
+  setEtudiantAModifier(null);
+}
+  const etudiantsFiltres=etudiants.filter(
+       (etudiant) =>
+         etudiant.filiere.toLowerCase().includes(recherche.toLocaleLowerCase()),
+      )
+
   return (
     <>
       <header className="app-header">
@@ -92,8 +99,10 @@ function App() {
         value={recherche}
         onChange={(e) => setRecherche(e.target.value)}
       />
-      <StudentForm/>
-
+      <StudentForm
+      onAjouterEtudiant={ajouterEtudiant}
+      etudiantAModifier={etudiantAModifier}
+      onModifierEtudiant={enregistrerModification}/>
       <div className="actions">
         <button onClick={ajouterEtudiant}>
           + Ajouter un étudiant
@@ -103,6 +112,8 @@ function App() {
       <main className="container">
         {etudiants.map((student) => (
           <StudentCard
+            key={student.id}
+            student={student}
             id={student.id}
             prenom={student.prenom}
             nom={student.nom}
@@ -114,7 +125,7 @@ function App() {
             annee={student.annee}
             img={student.img}
             onsupprime={SupprimerEtudiant}
-            onmodifier={modifierEtudiant}
+            onModifier={()=> modifierEtudiant(student)}
           />
         ))}
       </main>
